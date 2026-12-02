@@ -1,0 +1,1337 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Support Simulator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #f4f6fa;
+  --white: #fff;
+  --dark: #202b3d;
+  --muted: #8b95a5;
+  --border: #e8ecf2;
+  --blue: #5878ed;
+  --green: #20a77d;
+  --red: #e35d68;
+  --orange: #e9a344;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--dark);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+}
+
+button { font: inherit; cursor: pointer; }
+
+.app {
+  max-width: 1250px;
+  margin: auto;
+  padding: 28px 25px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 23px;
+  gap: 15px;
+}
+
+.brand {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.brand span { color: var(--blue); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-stat {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.header-stat strong {
+  color: var(--dark);
+  margin-left: 5px;
+  font-size: 15px;
+}
+
+.timer strong { color: var(--blue); font-variant-numeric: tabular-nums; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 17px;
+  height: min(680px, calc(100vh - 125px));
+  min-height: 470px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.inbox {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  padding: 19px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.counter {
+  background: #edf1ff;
+  color: var(--blue);
+  border-radius: 6px;
+  font-size: 11px;
+  padding: 5px 8px;
+  font-weight: 700;
+}
+
+.ticket-list {
+  padding: 9px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.ticket {
+  border: 1px solid transparent;
+  border-bottom-color: var(--border);
+  border-radius: 9px;
+  padding: 14px 12px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+  margin-bottom: 3px;
+}
+
+.ticket:hover {
+  background: #f7f8fc;
+}
+
+.ticket.selected {
+  background: #f0f3ff;
+  border-color: #bdcaff;
+}
+
+.ticket-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ticket-user {
+  font-size: 11px;
+  color: #8993a4;
+}
+
+.ticket-age {
+  font-size: 10px;
+  color: #a1a9b5;
+  white-space: nowrap;
+}
+
+.ticket-title {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.ticket-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag {
+  width: 85px;
+  min-width: 85px;
+  text-align: center;
+  font-size: 9px;
+  color: #7e899c;
+  background: #f0f2f6;
+  padding: 4px 7px;
+  border-radius: 5px;
+}
+
+.patience {
+  flex: 1;
+  height: 4px;
+  background: #edf0f4;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.patience-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width .2s linear;
+}
+
+.patience-value {
+  font-size: 9px;
+  color: var(--muted);
+  min-width: 26px;
+  text-align: right;
+}
+
+.empty {
+  text-align: center;
+  padding: 35px 15px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.chat-heading {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.chat-status {
+  color: var(--green);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.chat-content {
+  padding: 24px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.welcome {
+  height: 100%;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+}
+
+.welcome-icon {
+  font-size: 38px;
+  margin-bottom: 15px;
+}
+
+.welcome h3 {
+  color: var(--dark);
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+
+.welcome p {
+  font-size: 12px;
+  max-width: 280px;
+  line-height: 1.6;
+}
+
+.message-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 20px;
+}
+
+.user-avatar {
+  width: 39px;
+  height: 39px;
+  background: #edf1ff;
+  color: #5776e8;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.message-name {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.message-time {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.message-bubble {
+  background: #f2f4f8;
+  border-radius: 4px 13px 13px 13px;
+  padding: 17px;
+  font-size: 13px;
+  line-height: 1.75;
+  max-width: 90%;
+  color: #465268;
+  margin-bottom: 27px;
+}
+
+.question {
+  font-size: 12px;
+  font-weight: 750;
+  margin-bottom: 12px;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.answer {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 13px 15px;
+  text-align: left;
+  color: #4e5a6e;
+  font-size: 11px;
+  line-height: 1.65;
+  transition: .15s;
+}
+
+.answer:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: #f7f8ff;
+}
+
+.answer:disabled { cursor: default; }
+
+.answer-number {
+  display: inline-grid;
+  place-items: center;
+  background: #f0f2f7;
+  width: 21px;
+  height: 21px;
+  border-radius: 6px;
+  margin-right: 8px;
+  color: #68758d;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.answer.good { border-color: var(--green); background: #f0faf6; }
+.answer.neutral { border-color: var(--orange); background: #fffbf3; }
+.answer.bad { border-color: var(--red); background: #fff5f5; }
+
+.result-message {
+  display: none;
+  padding: 13px 15px;
+  margin-top: 14px;
+  background: #f3f6fa;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.chat-footer {
+  border-top: 1px solid var(--border);
+  padding: 13px 20px;
+  font-size: 10px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #182235cc;
+  display: none;
+  place-items: center;
+  padding: 15px;
+}
+
+.overlay.show { display: grid; }
+
+.result-card {
+  background: white;
+  border-radius: 17px;
+  padding: 30px;
+  width: 100%;
+  max-width: 410px;
+  text-align: center;
+}
+
+.result-icon { font-size: 43px; }
+
+.result-card h2 {
+  font-size: 23px;
+  margin: 13px 0 7px;
+}
+
+.result-description {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.final-stars {
+  color: #f0b345;
+  font-size: 23px;
+  margin: 15px;
+  letter-spacing: 2px;
+}
+
+.final-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 20px 0;
+}
+
+.final-stat {
+  background: #f4f6fa;
+  border-radius: 9px;
+  padding: 13px;
+}
+
+.final-stat strong {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+
+.final-stat span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.final-status {
+  font-weight: 800;
+  font-size: 16px;
+  margin-bottom: 7px;
+}
+
+.restart {
+  width: 100%;
+  background: var(--blue);
+  border: 0;
+  color: white;
+  padding: 14px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.restart:hover { background: #3f62d4; }
+
+@media(max-width: 750px) {
+  .app { padding: 14px; }
+  header { flex-wrap: wrap; }
+  .header-right { width: 100%; }
+  .header-stat { flex: 1; text-align: center; }
+  .layout {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+  }
+  .inbox { height: 265px; }
+  .chat { min-height: 480px; }
+  .chat-content { padding: 17px; }
+  .message-bubble { max-width: 100%; }
+}
+
+.start-card {
+  max-width: 470px;
+  text-align: left;
+  padding: 30px;
+}
+
+.start-card > .result-icon,
+.start-card > h2,
+.start-card > .result-description {
+  text-align: center;
+}
+
+.instructions {
+  margin: 23px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.instruction {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.instruction-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: #f0f3ff;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+
+.instruction strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.instruction p {
+  margin: 0;
+  color: #8993a5;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.start-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  background: #f4f6fa;
+  border-radius: 9px;
+  font-size: 10px;
+  color: #667287;
+  margin-bottom: 17px;
+}
+
+.start-card .restart {
+  margin-top: 0;
+}
+
+@media(max-width: 500px) {
+  .start-card {
+    padding: 22px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header>
+    <div class="brand">support<span>.</span>desk</div>
+
+    <div class="header-right">
+      <div class="header-stat timer">
+        Смена <strong id="timer">01:00</strong>
+      </div>
+      <div class="header-stat">
+        Репутация <strong id="rating">5.0 ★</strong>
+      </div>
+      <div class="header-stat">
+        Спасено <strong id="saved">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="panel inbox">
+      <div class="panel-header">
+        <h2>Входящие обращения</h2>
+        <span class="counter" id="queueCount">0</span>
+      </div>
+      <div class="ticket-list" id="ticketList"></div>
+    </section>
+
+    <section class="panel chat">
+      <div class="chat-header">
+        <div>
+          <div class="chat-heading" id="chatHeading">Рабочий чат</div>
+          <div class="chat-status" id="chatStatus">● Ожидание обращения</div>
+        </div>
+        <span class="tag" id="chatTag">Поддержка</span>
+      </div>
+
+      <div class="chat-content" id="chatContent">
+        <div class="welcome">
+          <div class="welcome-icon">💬</div>
+          <h3>Выберите обращение</h3>
+          <p>Кликните на любое входящее сообщение слева, чтобы открыть диалог и ответить клиенту.</p>
+        </div>
+      </div>
+
+      <div class="chat-footer">
+        <span>IT Support Simulator</span>
+        <span>Рабочая смена · 60 секунд</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="result-card start-card">
+    <div class="result-icon">💬</div>
+    <h2>Добро пожаловать в поддержку!</h2>
+    <p class="result-description">
+      Ваша задача — провести смену без потери клиентов
+      и сохранить хорошую репутацию.
+    </p>
+
+    <div class="instructions">
+      <div class="instruction">
+        <span class="instruction-icon">📩</span>
+        <div>
+          <strong>1. Открывайте обращения</strong>
+          <p>Выбирайте тикеты в списке слева, чтобы прочитать сообщения клиентов.</p>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <span class="instruction-icon">💬</span>
+        <div>
+          <strong>2. Отвечайте клиентам</strong>
+          <p>Выбирайте один из трёх вариантов ответа. Правильный ответ приносит больше всего очков.</p>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <span class="instruction-icon">⏳</span>
+        <div>
+          <strong>3. Следите за терпением</strong>
+          <p>У каждого клиента есть ограниченное время ожидания. Не успеете ответить — потеряете репутацию.</p>
+        </div>
+      </div>
+
+      <div class="instruction">
+        <span class="instruction-icon">⭐</span>
+        <div>
+          <strong>4. Берегите рейтинг</strong>
+          <p>За хорошие ответы вы получаете очки и повышаете репутацию. Грубость и ошибки снижают её.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="start-rules">
+      <span>⏱ Смена длится 60 секунд</span>
+      <span>🏆 Цель — спасти как можно больше клиентов</span>
+    </div>
+
+    <button class="restart" id="startButton">
+      Начать смену →
+    </button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="result-card">
+    <div class="result-icon" id="resultIcon">🏆</div>
+    <h2 id="resultTitle">Смена завершена</h2>
+    <p class="result-description" id="resultDescription"></p>
+
+    <div class="final-stars" id="finalStars"></div>
+
+    <div class="final-stats">
+      <div class="final-stat">
+        <strong id="finalSaved">0</strong>
+        <span>Спасено клиентов</span>
+      </div>
+      <div class="final-stat">
+        <strong id="finalScore">0</strong>
+        <span>Очков</span>
+      </div>
+      <div class="final-stat">
+        <strong id="finalRating">5.0</strong>
+        <span>Рейтинг</span>
+      </div>
+      <div class="final-stat">
+        <strong id="finalLost">0</strong>
+        <span>Недовольных клиентов</span>
+      </div>
+    </div>
+
+    <div class="final-status" id="finalStatus"></div>
+    <p class="result-description" id="finalComment"></p>
+
+    <button class="restart" id="restart">Начать новую смену</button>
+  </div>
+</div>
+
+<script>
+const scenarios = [
+{
+ title:"Не открывается сайт",
+ user:"Александр П.",
+ tag:"Работа сайта",
+ description:"Здравствуйте! После обновления страницы сайт перестал загружаться. Посетители видят ошибку 502. Что делать?",
+ answers:[
+ ["Здравствуйте! Ошибка 502 обычно связана с проблемой на сервере. Давайте проверим состояние сайта. Ошибка появляется у всех посетителей?",100,"Вы объяснили возможную причину и предложили начать диагностику."],
+ ["Попробуйте перезагрузить страницу через некоторое время.",30,"Ответ вежливый, но клиенту не хватает конкретики."],
+ ["Это проблема вашего интернета. Мы здесь ни при чём.",-50,"Клиент недоволен: вы поспешили с выводами."]
+ ]
+},
+{
+ title:"Письма попадают в спам",
+ user:"Мария К.",
+ tag:"Рассылки",
+ description:"Рассылаю письма подписчикам, но многие жалуются, что ничего не получают. Проверили — письма в спаме.",
+ answers:[
+ ["Понимаю проблему. Давайте проверим настройки SPF, DKIM и DMARC вашего домена, а также репутацию отправителя.",100,"Вы предложили грамотный план диагностики."],
+ ["Попробуйте отправить рассылку ещё раз.",30,"Клиент получил совет, но проблема не решена."],
+ ["Почтовые сервисы сами решают, куда отправлять письма. Ничего не поделать.",-50,"Клиент разочарован отсутствием помощи."]
+ ]
+},
+{
+ title:"Как привязать домен?",
+ user:"Игорь В.",
+ tag:"Домены",
+ description:"Купил домен у другого регистратора. Как теперь подключить его к вашему конструктору сайтов?",
+ answers:[
+ ["Откройте настройки проекта, раздел «Домены», добавьте адрес и обновите DNS-записи у регистратора по нашей инструкции. Могу помочь проверить настройки.",100,"Отлично! Клиент получил понятную инструкцию."],
+ ["Посмотрите инструкцию в базе знаний.",30,"Ответ формальный. Клиенту придётся искать информацию самому."],
+ ["Нужно было покупать домен у нас. Теперь ничего не получится.",-50,"Это неверная информация. Клиент возмущён."]
+ ]
+},
+{
+ title:"Забыл пароль от админки",
+ user:"Елена С.",
+ tag:"Авторизация",
+ description:"Не могу войти в панель управления. Пароль не подходит, а старый номер телефона уже недоступен.",
+ answers:[
+ ["Попробуйте восстановить доступ через электронную почту. Если это не получится, проверим возможность восстановления после подтверждения владения аккаунтом.",100,"Вы предложили безопасный способ восстановления доступа."],
+ ["Нажмите «Забыли пароль?» на странице входа.",30,"Совет полезный, но не учитывает ситуацию с номером телефона."],
+ ["Создайте новый аккаунт. Старый уже не восстановить.",-50,"Клиент потерял доверие."]
+ ]
+},
+{
+ title:"Оплата прошла, тариф не включился",
+ user:"Дмитрий Н.",
+ tag:"Оплата",
+ description:"Списали деньги с карты, но в личном кабинете по-прежнему бесплатный тариф. Помогите!",
+ answers:[
+ ["Извините за неудобство! Проверим статус платежа. Пришлите номер заказа или время оплаты. Повторно оплачивать пока не нужно.",100,"Клиент успокоился. Вы предотвратили повторное списание."],
+ ["Подождите, возможно, тариф включится позже.",30,"Клиенту не хватает уверенности и конкретных сроков."],
+ ["Оплатите ещё раз, первая транзакция, наверное, не прошла.",-50,"Плохой совет: клиент может заплатить дважды."]
+ ]
+},
+{
+ title:"Не добавляется форма на сайт",
+ user:"Ольга Р.",
+ tag:"Конструктор",
+ description:"В редакторе не получается добавить форму обратной связи. Элемент просто не появляется.",
+ answers:[
+ ["Уточните, пожалуйста, в каком браузере работаете и повторяется ли проблема после перезагрузки редактора. Проверим и влияние расширений.",100,"Хорошая диагностика!"],
+ ["Попробуйте зайти завтра.",30,"Вежливо, но проблема осталась."],
+ ["Вы просто неправильно пользуетесь редактором.",-50,"Клиенту не понравился такой тон."]
+ ]
+},
+{
+ title:"Исчезли подписчики",
+ user:"Наталья Л.",
+ tag:"Рассылки",
+ description:"Вчера было 1200 подписчиков, сегодня осталось 800. Куда пропали люди?",
+ answers:[
+ ["Давайте проверим статистику изменений, историю отписок и исключение неактивных адресов.",100,"Клиент получил разумный план проверки."],
+ ["Такое иногда бывает, не переживайте.",30,"Слишком общий ответ."],
+ ["Значит, люди больше не хотят получать ваши письма.",-50,"Клиент явно не оценил вашу прямоту."]
+ ]
+},
+{
+ title:"Сайт плохо выглядит на телефоне",
+ user:"Сергей М.",
+ tag:"Адаптивность",
+ description:"На компьютере всё красиво, а на телефоне блоки съехали и текст обрезается.",
+ answers:[
+ ["В редакторе переключитесь в мобильный режим и проверьте настройки ширины и отступов проблемных блоков. Помогу разобраться, если пришлёте скриншот.",100,"Вы помогли клиенту найти источник проблемы."],
+ ["На компьютере же всё нормально работает.",30,"Клиент не получил решения."],
+ ["Мобильная версия — отдельная услуга. Читайте условия тарифа.",-50,"Вы сделали необоснованный вывод."]
+ ]
+},
+{
+ title:"Не приходят уведомления",
+ user:"Виктория Д.",
+ tag:"Уведомления",
+ description:"Люди заполняют форму на сайте, но уведомления на почту мне не приходят.",
+ answers:[
+ ["Проверьте адрес получателя, папку «Спам» и настройки уведомлений формы. Также можно отправить тестовую заявку.",100,"Чётко, вежливо и с конкретными шагами."],
+ ["Проверьте свою почту.",30,"Слишком очевидный совет."],
+ ["Значит, никто не заполняет вашу форму.",-50,"Клиент не оценил вашу догадку."]
+ ]
+},
+{
+ title:"Как подключить аналитику?",
+ user:"Андрей Ф.",
+ tag:"Интеграции",
+ description:"Хочу видеть, сколько людей посещают сайт. Как подключить Яндекс Метрику?",
+ answers:[
+ ["Создайте счётчик в Яндекс Метрике, скопируйте его код и добавьте в настройки интеграций сайта. После публикации проверьте работу счётчика.",100,"Клиент получил подробную инструкцию."],
+ ["Ищите настройки аналитики в личном кабинете.",30,"Направление верное, но деталей недостаточно."],
+ ["Аналитика вам не нужна, просто смотрите посещения на глаз.",-50,"Профессионализм покинул чат."]
+ ]
+},
+{
+ title:"Сайт не публикуется",
+ user:"Павел З.",
+ tag:"Публикация",
+ description:"Нажимаю кнопку «Опубликовать», но ничего не происходит. Уже третий раз пробую!",
+ answers:[
+ ["Уточните, появляется ли сообщение об ошибке. Попробуйте другой браузер и проверьте соединение. Если не поможет, передадим проблему техническим специалистам.",100,"Вы проявили участие и предложили диагностику."],
+ ["Нажмите кнопку ещё раз.",30,"Не слишком полезно."],
+ ["Если не работает, значит, сайт сломан. Ждите.",-50,"Клиент крайне недоволен."]
+ ]
+},
+{
+ title:"Не отображаются изображения",
+ user:"Кристина А.",
+ tag:"Контент",
+ description:"Загрузил фотографии товаров, но на опубликованном сайте вместо них пустые места.",
+ answers:[
+ ["Уточните, отображаются ли изображения в редакторе и какой формат файлов вы загружали. Проверим настройки блоков и сами файлы.",100,"Отличный подход к поиску причины."],
+ ["Перезагрузите страницу.",30,"Можно было предложить более предметную проверку."],
+ ["Сами виноваты, надо было проверять фотографии.",-50,"Клиенту такой подход не понравился."]
+ ]
+},
+{
+ title:"Превышен лимит рассылки",
+ user:"Михаил Т.",
+ tag:"Рассылки",
+ description:"Не могу отправить письмо всей базе. Появляется сообщение о превышении лимита.",
+ answers:[
+ ["Давайте проверим ограничения вашего тарифа и количество доступных отправок. Если лимит исчерпан, обсудим подходящие варианты.",100,"Клиент получил корректное объяснение."],
+ ["Попробуйте отправить меньше писем.",30,"Частично полезный совет."],
+ ["Купите самый дорогой тариф, тогда всё заработает.",-50,"Клиенту не понравилась попытка продать лишнее."]
+ ]
+},
+{
+ title:"Домен не подтверждается",
+ user:"Алина Б.",
+ tag:"Домены",
+ description:"Добавил TXT-запись для подтверждения домена, но система уже сутки не видит её.",
+ answers:[
+ ["Давайте проверим значение TXT-записи, имя хоста и DNS-настройки. Обновление записей иногда занимает до 24–48 часов.",100,"Профессиональный ответ. Клиент спокоен."],
+ ["Подождите ещё немного.",30,"Не хватает конкретики."],
+ ["Вы неправильно купили домен.",-50,"Непрофессионально и безосновательно."]
+ ]
+},
+{
+ title:"Нужно перенести сайт",
+ user:"Роман Е.",
+ tag:"Тариф",
+ description:"Хочу перенести свой проект на другой тариф и боюсь потерять все настройки.",
+ answers:[
+ ["Перед изменением тарифа рекомендуем сохранить резервную копию проекта и проверить условия переноса. Подскажу, какие варианты доступны для вашего аккаунта.",100,"Клиент получил полезный и безопасный совет."],
+ ["Просто поменяйте тариф в настройках.",30,"Слишком поверхностно."],
+ ["Переносите сами, мы за сохранность данных не отвечаем.",-50,"Клиент потерял доверие."]
+ ]
+}
+];
+
+const $ = id => document.getElementById(id);
+
+let tickets = [];
+let selectedId = null;
+let nextId = 0;
+let timeLeft = 60;
+let score = 0;
+let rating = 5;
+let saved = 0;
+let lost = 0;
+let active = false;
+let locked = false;
+let clockInterval;
+let patienceInterval;
+let spawnInterval;
+let spawnCounter = 0;
+let usedScenarios = [];
+
+function startGame() {
+  clearInterval(clockInterval);
+  clearInterval(patienceInterval);
+  clearInterval(spawnInterval);
+
+  tickets = [];
+  selectedId = null;
+  nextId = 0;
+  timeLeft = 60;
+  score = 0;
+  rating = 5;
+  saved = 0;
+  lost = 0;
+  spawnCounter = 0;
+  usedScenarios = [];
+  active = true;
+  locked = false;
+
+  $("overlay").classList.remove("show");
+  $("timer").textContent = "01:00";
+
+  updateStats();
+  showWelcome();
+
+  spawnTicket();
+  spawnTicket();
+
+  renderTickets();
+
+  clockInterval = setInterval(clockTick, 1000);
+  patienceInterval = setInterval(patienceTick, 250);
+  spawnInterval = setInterval(spawnTick, 1000);
+}
+
+// Обработка кликов по списку через один постоянный обработчик.
+// Он продолжает работать даже после обновления карточек.
+$("ticketList").addEventListener("click", function(event) {
+  const card = event.target.closest(".ticket");
+
+  if (!card || !active || locked) return;
+
+  const id = Number(card.dataset.id);
+  selectTicket(id);
+});
+
+$("restart").addEventListener("click", startGame);
+
+$("startButton").addEventListener("click", () => {
+  $("startOverlay").classList.remove("show");
+  startGame();
+});
+
+function clockTick() {
+  if (!active) return;
+
+  timeLeft--;
+
+  $("timer").textContent =
+    "00:" + String(timeLeft).padStart(2, "0");
+
+  if (timeLeft <= 0) finishGame();
+}
+
+function spawnTick() {
+  if (!active) return;
+
+  spawnCounter++;
+
+  const interval = Math.max(
+    2,
+    6 - Math.floor((60 - timeLeft) / 15)
+  );
+
+  if (spawnCounter >= interval) {
+    spawnCounter = 0;
+    if (tickets.length < 7) spawnTicket();
+  }
+}
+
+function patienceTick() {
+  if (!active) return;
+
+  let changed = false;
+
+  tickets.forEach(ticket => {
+    ticket.patience -= 0.55;
+    ticket.age += 0.25;
+
+    if (ticket.patience <= 0) {
+      ticket.expired = true;
+      lost++;
+      score -= 25;
+      rating = Math.max(0, rating - 0.55);
+
+      if (selectedId === ticket.id) {
+        selectedId = null;
+        showWelcome("Клиент не дождался ответа и покинул чат.");
+      }
+
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    tickets = tickets.filter(t => !t.expired);
+    renderTickets();
+    updateStats();
+  } else {
+    updateTicketBars();
+  }
+
+  if (rating <= 0) finishGame();
+}
+
+function spawnTicket() {
+  if (!active || tickets.length >= 7) return;
+
+  let available = scenarios.filter(
+    scenario => !usedScenarios.includes(scenario.title)
+  );
+
+  if (available.length === 0) {
+    usedScenarios = [];
+    available = scenarios.slice();
+  }
+
+  const scenario = available[
+    Math.floor(Math.random() * available.length)
+  ];
+
+  usedScenarios.push(scenario.title);
+
+  const shuffledAnswers = [...scenario.answers]
+    .sort(() => Math.random() - 0.5);
+
+  tickets.push({
+    id: ++nextId,
+    scenario,
+    answers: shuffledAnswers,
+    patience: 100,
+    age: 0
+  });
+
+  renderTickets();
+  updateStats();
+}
+
+function renderTickets() {
+  const list = $("ticketList");
+
+  $("queueCount").textContent = tickets.length;
+
+  if (tickets.length === 0) {
+    list.innerHTML =
+      '<div class="empty">Пока нет обращений.<br>Можно немного передохнуть.</div>';
+    return;
+  }
+
+  list.innerHTML = tickets.map(t => {
+    const color = t.patience < 30 ? "#e35d68" :
+      t.patience < 60 ? "#e9a344" : "#20a77d";
+
+    return `
+      <div class="ticket ${selectedId === t.id ? "selected" : ""}"
+           data-id="${t.id}">
+        <div class="ticket-top">
+          <span class="ticket-user">${escapeHTML(t.scenario.user)}</span>
+          <span class="ticket-age">${Math.floor(t.age)} сек.</span>
+        </div>
+
+        <div class="ticket-title">${escapeHTML(t.scenario.title)}</div>
+
+        <div class="ticket-footer">
+          <span class="tag">${escapeHTML(t.scenario.tag)}</span>
+          <div class="patience">
+            <div class="patience-fill"
+                 style="width:${Math.max(0,t.patience)}%;background:${color}">
+            </div>
+          </div>
+          <span class="patience-value">${Math.ceil(t.patience)}%</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateTicketBars() {
+  document.querySelectorAll(".ticket").forEach(el => {
+    const ticket = tickets.find(
+      t => t.id === Number(el.dataset.id)
+    );
+
+    if (!ticket) return;
+
+    const color = ticket.patience < 30 ? "#e35d68" :
+      ticket.patience < 60 ? "#e9a344" : "#20a77d";
+
+    const fill = el.querySelector(".patience-fill");
+    const value = el.querySelector(".patience-value");
+    const age = el.querySelector(".ticket-age");
+
+    fill.style.width = Math.max(0,ticket.patience) + "%";
+    fill.style.background = color;
+    value.textContent = Math.ceil(ticket.patience) + "%";
+    age.textContent = Math.floor(ticket.age) + " сек.";
+  });
+}
+
+function selectTicket(id) {
+  if (!active || locked) return;
+
+  const ticket = tickets.find(t => t.id === id);
+
+  if (!ticket) return;
+
+  selectedId = id;
+
+  $("chatHeading").textContent = ticket.scenario.title;
+  $("chatStatus").textContent = "● Клиент ожидает ответа";
+  $("chatStatus").style.color = "#20a77d";
+  $("chatTag").textContent = ticket.scenario.tag;
+
+  const initials = ticket.scenario.user
+    .split(" ")
+    .map(part => part[0])
+    .join("")
+    .replace(".", "")
+    .slice(0, 2);
+
+  $("chatContent").innerHTML = `
+    <div class="message-info">
+      <div class="user-avatar">${escapeHTML(initials)}</div>
+      <div>
+        <div class="message-name">${escapeHTML(ticket.scenario.user)}</div>
+        <div class="message-time">Клиент · входящее сообщение</div>
+      </div>
+    </div>
+
+    <div class="message-bubble">
+      ${escapeHTML(ticket.scenario.description)}
+    </div>
+
+    <div class="question">Выберите ответ клиенту</div>
+
+    <div class="answers" id="answers">
+      ${ticket.answers.map((answer, i) => `
+        <button class="answer" data-answer="${i}">
+          <span class="answer-number">${i + 1}</span>
+          ${escapeHTML(answer[0])}
+        </button>
+      `).join("")}
+    </div>
+
+    <div class="result-message" id="resultMessage"></div>
+  `;
+
+  // Кнопки ответа создаются заново вместе с диалогом.
+  // Обработчик назначается непосредственно после их создания.
+  $("answers").addEventListener("click", function(event) {
+    const button = event.target.closest("[data-answer]");
+    if (!button || locked) return;
+
+    chooseAnswer(Number(button.dataset.answer));
+  });
+
+  renderTickets();
+}
+
+function chooseAnswer(index) {
+  if (!active || locked || selectedId === null) return;
+
+  const ticket = tickets.find(t => t.id === selectedId);
+  if (!ticket) return;
+
+  locked = true;
+  ticket.resolved = true;
+
+  const answer = ticket.answers[index];
+  const points = answer[1];
+
+  score = Math.max(0, score + points);
+
+  if (points === 100) {
+    saved++;
+    rating = Math.min(5, rating + 0.12);
+  } else if (points === 30) {
+    saved++;
+    rating = Math.max(0, rating - 0.02);
+  } else {
+    lost++;
+    rating = Math.max(0, rating - 0.65);
+  }
+
+  const buttons = $("answers").querySelectorAll(".answer");
+
+  buttons.forEach((button, i) => {
+    button.disabled = true;
+
+    if (i === index) {
+      button.classList.add(
+        points === 100 ? "good" :
+        points === 30 ? "neutral" : "bad"
+      );
+    }
+  });
+
+  const result = $("resultMessage");
+  result.style.display = "block";
+  result.style.color = points === 100 ? "#168a65" :
+    points === 30 ? "#bd842b" : "#d34e59";
+
+  result.textContent =
+    answer[2] + " Очки: " + (points > 0 ? "+" : "") + points;
+
+  $("chatStatus").textContent = "● Обращение обработано";
+  $("chatStatus").style.color = "#20a77d";
+
+  updateStats();
+
+  setTimeout(() => {
+    if (!active) return;
+
+    tickets = tickets.filter(t => t.id !== ticket.id);
+    selectedId = null;
+    locked = false;
+
+    renderTickets();
+    updateStats();
+
+    // Автоматически открываем следующее обращение.
+    if (tickets.length > 0) {
+      selectTicket(tickets[0].id);
+    } else {
+      showWelcome("Отлично! Очередь пока пуста. Ждём новые обращения.");
+    }
+
+    if (rating <= 0) finishGame();
+  }, 1100);
+}
+
+function showWelcome(message) {
+  $("chatHeading").textContent = "Рабочий чат";
+  $("chatStatus").textContent = "● Ожидание обращения";
+  $("chatStatus").style.color = "#20a77d";
+  $("chatTag").textContent = "Поддержка";
+
+  $("chatContent").innerHTML = `
+    <div class="welcome">
+      <div class="welcome-icon">💬</div>
+      <h3>${escapeHTML(message || "Выберите обращение")}</h3>
+      <p>Нажмите на сообщение в списке слева, чтобы открыть диалог и ответить клиенту.</p>
+    </div>
+  `;
+}
+
+function updateStats() {
+  $("rating").textContent = rating.toFixed(1) + " ★";
+  $("saved").textContent = saved;
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function finishGame() {
+  if (!active) return;
+
+  const neglected = tickets.filter(
+  ticket => !ticket.resolved && ticket.age >= 10
+  ).length;
+
+  score -= neglected * 15;
+  rating = Math.max(0, rating - neglected * 0.35);
+
+  score = Math.max(0, score);
+
+  tickets = [];
+  selectedId = null;
+
+  active = false;
+
+  clearInterval(clockInterval);
+  clearInterval(patienceInterval);
+  clearInterval(spawnInterval);
+
+  const stars = Math.round(rating);
+
+  let status, icon, comment;
+
+  if (rating >= 4.5 && saved >= 8 && lost <= 1) {
+  status = "Легенда саппорта";
+  icon = "👑";
+  comment = "Безупречная смена. Клиенты довольны, репутация на высоте!";
+  } else if (rating >= 4 && saved >= 5 && lost <= 2) {
+  status = "Старший специалист";
+  icon = "🏆";
+  comment = "Отличный результат. Вы умеете решать проблемы и сохранять спокойствие.";
+  } else if (rating >= 3 && saved >= 3 && lost <= 3) {
+  status = "Специалист поддержки";
+  icon = "💼";
+  comment = "Основная часть обращений обработана успешно. Есть над чем поработать.";
+  } else if (rating >= 1 && saved >= 1) {
+  status = "Стажёр поддержки";
+  icon = "📚";
+  comment = "Не все обращения удалось обработать. Стоит потренироваться ещё.";
+  } else {
+  status = "Испытательный срок не пройден";
+  icon = "💀";
+  comment = "Слишком много недовольных клиентов. Руководитель хотел бы поговорить.";
+  }
+
+  $("resultIcon").textContent = icon;
+  $("resultTitle").textContent = timeLeft <= 0 ?
+    "Смена завершена!" : "Репутация потеряна!";
+  $("resultDescription").textContent = timeLeft <= 0 ?
+    "Рабочий день окончен. Вот результаты вашей работы." :
+    "Рейтинг упал до нуля. Смена завершена досрочно.";
+
+  $("finalStars").textContent =
+    "★".repeat(stars) + "☆".repeat(5 - stars);
+
+  $("finalSaved").textContent = saved;
+  $("finalScore").textContent = score;
+  $("finalRating").textContent = rating.toFixed(1);
+  $("finalLost").textContent = lost;
+  $("finalStatus").textContent = status;
+  $("finalComment").textContent = comment;
+
+  $("overlay").classList.add("show");
+}
+
+renderTickets();
+showWelcome();
+$("timer").textContent = "01:00";
+</script>
+
+</body>
+</html>
